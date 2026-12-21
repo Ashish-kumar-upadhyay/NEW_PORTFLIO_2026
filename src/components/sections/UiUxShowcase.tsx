@@ -2,27 +2,60 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Pause, Play, Volume2, VolumeX } from 'lucide-react'
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
 
 const LIVE_URL = 'https://real-state-nu-six.vercel.app/'
-const VIDEO_SRC = encodeURI(
-  '/assets/uiux/real_estate_story_walkthrough (1).mp4'
-)
+const PROJECT_VIDEOS = {
+  realEstate: [
+    encodeURI('/assets/uiux/real_estate_story_walkthrough (1).mp4'),
+    '/assets/uiux/P5.mp4',
+    '/assets/uiux/P4.mp4',
+    '/assets/uiux/P3.mp4',
+    '/assets/uiux/P2.mp4',
+  ],
+  busBooking: ['/assets/uiux/PP1.mp4'],
+}
 
-const notes = [
-  {
-    label: 'Search',
-    text: 'Intent, price, and location sit in one quiet search bar.',
-  },
-  {
-    label: 'Listings',
-    text: 'Homes read like an editorial — specs, price, and space at a glance.',
-  },
-  {
-    label: 'Flow',
-    text: 'Buy, rent, and sell stay clear from the first screen to the last.',
-  },
-]
+type ProjectKey = keyof typeof PROJECT_VIDEOS
+
+const projectNotes = {
+  realEstate: [
+    {
+      label: 'Search',
+      text: 'Intent, price, and location sit in one quiet search bar.',
+    },
+    {
+      label: 'Listings',
+      text: 'Homes read like an editorial — specs, price, and space at a glance.',
+    },
+    {
+      label: 'Flow',
+      text: 'Buy, rent, and sell stay clear from the first screen to the last.',
+    },
+  ],
+  busBooking: [
+    {
+      label: 'Search',
+      text: 'Find the right route and departure time with less friction.',
+    },
+    {
+      label: 'Seats',
+      text: 'Choose a seat and review trip details before checkout.',
+    },
+    {
+      label: 'Booking',
+      text: 'Keep ticket booking clear from selection through confirmation.',
+    },
+  ],
+}
 
 const reveal = {
   hidden: { opacity: 0, y: 28 },
@@ -40,12 +73,17 @@ function formatTime(value: number) {
 export default function UiUxShowcase() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
+  const playAfterChangeRef = useRef(false)
   const reduceMotion = useReducedMotion()
   const progressRef = useRef<HTMLInputElement>(null)
   const timeRef = useRef<HTMLSpanElement>(null)
+  const [selectedProject, setSelectedProject] = useState<ProjectKey>('realEstate')
+  const [videoIndex, setVideoIndex] = useState(0)
   const [needsTap, setNeedsTap] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
+  const selectedVideos = PROJECT_VIDEOS[selectedProject]
+  const currentNotes = projectNotes[selectedProject]
 
   useEffect(() => {
     const video = videoRef.current
@@ -66,11 +104,15 @@ export default function UiUxShowcase() {
         })
     }
 
-    if (reduceMotion) {
+    const shouldPlayAfterChange = playAfterChangeRef.current
+    playAfterChangeRef.current = false
+
+    if (reduceMotion && !shouldPlayAfterChange) {
       video.pause()
-      setNeedsTap(true)
       return
     }
+
+    if (shouldPlayAfterChange) play()
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -102,7 +144,41 @@ export default function UiUxShowcase() {
       observer.disconnect()
       cancelAnimationFrame(frameId)
     }
-  }, [reduceMotion])
+  }, [reduceMotion, selectedProject, videoIndex])
+
+  const changeVideo = (direction: -1 | 1) => {
+    videoRef.current?.pause()
+    setVideoIndex(
+      (current) => (current + direction + selectedVideos.length) % selectedVideos.length
+    )
+    setNeedsTap(false)
+    setPlaying(false)
+    if (progressRef.current) progressRef.current.value = '0'
+  }
+
+  const selectProject = (project: ProjectKey) => {
+    if (selectedProject === project && videoIndex === 0) {
+      const video = videoRef.current
+      if (!video) return
+      video.currentTime = 0
+      video
+        .play()
+        .then(() => {
+          setPlaying(true)
+          setNeedsTap(false)
+        })
+        .catch(() => setNeedsTap(true))
+      return
+    }
+
+    videoRef.current?.pause()
+    playAfterChangeRef.current = true
+    setSelectedProject(project)
+    setVideoIndex(0)
+    setNeedsTap(false)
+    setPlaying(false)
+    if (progressRef.current) progressRef.current.value = '0'
+  }
 
   const togglePlayback = () => {
     const video = videoRef.current
@@ -149,7 +225,7 @@ export default function UiUxShowcase() {
       aria-labelledby="uiux-heading"
       className="relative w-full max-w-[1480px] mx-auto px-6 md:px-12 lg:px-16 pt-8 pb-24 md:pb-32 text-white"
     >
-      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)_minmax(260px,1fr)] lg:gap-8 xl:gap-14">
+      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)_minmax(260px,1fr)] lg:gap-8 xl:gap-14">
         <motion.div
           variants={reveal}
           initial="hidden"
@@ -165,26 +241,53 @@ export default function UiUxShowcase() {
             id="uiux-heading"
             className="mt-5 text-[64px] sm:text-[76px] leading-[0.9] font-semibold tracking-[-0.04em]"
           >
-            Agents
+            {selectedProject === 'realEstate' ? 'Agents' : 'Bus Booking'}
           </h2>
           <p className="mt-5 text-[15px] leading-relaxed text-white/55 max-w-[360px]">
-            A real-estate product designed to feel calm and transparent.
-            Search a home, read the listing and move through buy, rent,
-            and sell without the clutter. The walkthrough is the live
-            interface.
+            {selectedProject === 'realEstate'
+              ? 'A real-estate product designed to feel calm and transparent. Search a home, read the listing and move through buy, rent, and sell without the clutter. The walkthrough is the live interface.'
+              : 'A bus-booking experience designed to make route discovery, seat selection, and ticket booking feel simple and clear.'}
           </p>
-          <a
-            href={LIVE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group mt-8 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-[14px] font-medium text-black transition duration-300 hover:bg-white/90"
-          >
-            Open live site
-            <ArrowRight
-              size={16}
-              className="transition-transform duration-300 group-hover:translate-x-0.5"
-            />
-          </a>
+          {selectedProject === 'realEstate' && (
+            <a
+              href={LIVE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-[14px] font-medium text-black transition duration-300 hover:bg-white/90"
+            >
+              Open live site
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-300 group-hover:translate-x-0.5"
+              />
+            </a>
+          )}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button
+              type="button"
+              aria-pressed={selectedProject === 'realEstate'}
+              onClick={() => selectProject('realEstate')}
+              className={`rounded-full border px-4 py-2.5 text-[12px] font-medium transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+                selectedProject === 'realEstate'
+                  ? 'border-white bg-white text-black'
+                  : 'border-white/15 bg-white/[0.04] text-white/70 hover:border-white/35 hover:text-white'
+              }`}
+            >
+              Real Estate
+            </button>
+            <button
+              type="button"
+              aria-pressed={selectedProject === 'busBooking'}
+              onClick={() => selectProject('busBooking')}
+              className={`rounded-full border px-4 py-2.5 text-[12px] font-medium transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+                selectedProject === 'busBooking'
+                  ? 'border-white bg-white text-black'
+                  : 'border-white/15 bg-white/[0.04] text-white/70 hover:border-white/35 hover:text-white'
+              }`}
+            >
+              Bus Booking
+            </button>
+          </div>
         </motion.div>
 
         <motion.div
@@ -193,84 +296,110 @@ export default function UiUxShowcase() {
           whileInView="show"
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.9, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mx-auto w-full max-w-[360px]"
+          className="relative mx-auto w-full max-w-[330px]"
         >
           <div
             ref={frameRef}
-            className="relative overflow-hidden rounded-[34px] border border-white/55 bg-[#f4f1ea] shadow-[0_0_0_1px_rgba(0,0,0,0.45),0_26px_60px_rgba(0,0,0,0.5)]"
+            className="relative rounded-[38px] border border-white/25 bg-[#111] p-2.5 shadow-[0_0_0_1px_rgba(0,0,0,0.45),0_26px_60px_rgba(0,0,0,0.5)]"
           >
-            <video
-              ref={videoRef}
-              className="aspect-[9/16] w-full bg-[#f4f1ea] object-cover"
-              src={VIDEO_SRC}
-              muted={muted}
-              loop
-              playsInline
-              preload="auto"
-              onClick={togglePlayback}
-            />
-            <span className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-[#e4e0d6] px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-[#6d6a62] uppercase">
-              Story walkthrough
-            </span>
-            {needsTap && (
-              <button
-                type="button"
+            <div className="relative overflow-hidden rounded-[29px] bg-[#f4f1ea]">
+              <motion.video
+                key={`${selectedProject}-${videoIndex}`}
+                ref={videoRef}
+                initial={{ opacity: 0.65 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.3, ease: 'easeOut' }}
+                className="aspect-[9/16] w-full bg-[#f4f1ea] object-cover"
+                src={selectedVideos[videoIndex]}
+                muted={muted}
+                loop
+                playsInline
+                preload="auto"
                 onClick={togglePlayback}
-                className="absolute inset-0 flex items-center justify-center bg-black/25"
-              >
-                <span className="rounded-full bg-white px-4 py-2 text-[12px] font-medium text-black">
-                  Play walkthrough
-                </span>
-              </button>
-            )}
-            <div className="absolute inset-x-0 bottom-0 flex items-center gap-2.5 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3 pb-3 pt-10">
-              <button
-                type="button"
-                onClick={togglePlayback}
-                aria-label={playing ? 'Pause walkthrough' : 'Play walkthrough'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/70 text-white transition hover:bg-white/15"
-              >
-                {playing ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" className="ml-0.5" />}
-              </button>
-              <button
-                type="button"
-                onClick={stopPlayback}
-                aria-label="Stop walkthrough"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/70 text-white transition hover:bg-white/15"
-              >
-                <span className="block h-2.5 w-2.5 rounded-[2px] bg-white" />
-              </button>
-              <input
-                ref={progressRef}
-                type="range"
-                min="0"
-                max="1"
-                step="0.001"
-                defaultValue="0"
-                aria-label="Walkthrough progress"
-                className="walkthrough-range w-full"
-                onChange={(event) => seekTo(Number(event.target.value))}
               />
-              <span
-                ref={timeRef}
-                className="shrink-0 font-mono text-[10px] tabular-nums tracking-wide text-white/90"
-              >
-                0:00 / 0:30
+              <span className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-[#e4e0d6]/90 px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-[#6d6a62] uppercase">
+                {selectedProject === 'realEstate' ? 'Story walkthrough' : 'Bus booking walkthrough'}
               </span>
-              <button
-                type="button"
-                onClick={toggleMuted}
-                aria-label={muted ? 'Unmute walkthrough' : 'Mute walkthrough'}
-                className="flex h-8 w-8 shrink-0 items-center justify-center text-white transition hover:text-white/70"
-              >
-                {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-              </button>
+              {selectedVideos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => changeVideo(-1)}
+                    aria-label="Show previous walkthrough"
+                    className="absolute left-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    <ChevronLeft size={19} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => changeVideo(1)}
+                    aria-label="Show next walkthrough"
+                    className="absolute right-2 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/35 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-black/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    <ChevronRight size={19} />
+                  </button>
+                </>
+              )}
+              {(needsTap || reduceMotion) && (
+                <button
+                  type="button"
+                  onClick={togglePlayback}
+                  className="absolute inset-0 z-[5] flex items-center justify-center bg-black/25"
+                >
+                  <span className="rounded-full bg-white px-4 py-2 text-[12px] font-medium text-black">
+                    Play walkthrough
+                  </span>
+                </button>
+              )}
+              <div className="absolute inset-x-0 bottom-0 z-[6] flex items-center gap-2 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-2.5 pb-2.5 pt-10">
+                <button
+                  type="button"
+                  onClick={togglePlayback}
+                  aria-label={playing ? 'Pause walkthrough' : 'Play walkthrough'}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/70 text-white transition hover:bg-white/15"
+                >
+                  {playing ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" className="ml-0.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={stopPlayback}
+                  aria-label="Stop walkthrough"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/70 text-white transition hover:bg-white/15"
+                >
+                  <span className="block h-2.5 w-2.5 rounded-[2px] bg-white" />
+                </button>
+                <input
+                  ref={progressRef}
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.001"
+                  defaultValue="0"
+                  aria-label="Walkthrough progress"
+                  className="walkthrough-range w-full"
+                  onChange={(event) => seekTo(Number(event.target.value))}
+                />
+                <span
+                  ref={timeRef}
+                  className="shrink-0 font-mono text-[10px] tabular-nums tracking-wide text-white/90"
+                >
+                  0:00 / 0:30
+                </span>
+                <button
+                  type="button"
+                  onClick={toggleMuted}
+                  aria-label={muted ? 'Unmute walkthrough' : 'Mute walkthrough'}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center text-white transition hover:text-white/70"
+                >
+                  {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                </button>
+              </div>
             </div>
           </div>
         </motion.div>
 
         <div className="flex w-full max-w-[360px] flex-col gap-3 lg:justify-self-start">
-          {notes.map((note, index) => (
+          {currentNotes.map((note, index) => (
             <motion.article
               key={note.label}
               variants={reveal}

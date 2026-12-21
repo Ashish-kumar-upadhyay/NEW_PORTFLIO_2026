@@ -1,7 +1,7 @@
 'use client';
 import './index.css';
 import * as THREE from 'three';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, extend, useThree, useFrame } from '@react-three/fiber';
 import {
   useGLTF,
@@ -128,16 +128,25 @@ function Band({ isMobile, maxSpeed = 50, minSpeed = 10 }) {
 
   const { nodes, materials } = useGLTF(GLTF_PATH);
   const texture = useTexture(TEXTURE_PATH);
+  const repeatedTexture = useMemo(() => {
+    const nextTexture = texture.clone();
+    nextTexture.wrapS = THREE.RepeatWrapping;
+    nextTexture.wrapT = THREE.RepeatWrapping;
+    return nextTexture;
+  }, [texture]);
   const { width, height } = useThree((state) => state.size);
 
   const [curve] = useState(
-    () =>
-      new THREE.CatmullRomCurve3([
+    () => {
+      const nextCurve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(4.5, 4, 0),
         new THREE.Vector3(4, 4, 0.15),
         new THREE.Vector3(3.5, 4, 0),
         new THREE.Vector3(3, 4, 0),
-      ])
+      ]);
+      nextCurve.curveType = 'chordal';
+      return nextCurve;
+    }
   );
 
   const [dragged, drag] = useState(false);
@@ -178,19 +187,39 @@ function Band({ isMobile, maxSpeed = 50, minSpeed = 10 }) {
 
     if (fixed.current && j1.current && j2.current && j3.current && card.current) {
       [j1, j2].forEach((ref) => {
+        const translation = ref.current.translation();
+        const translationIsFinite =
+          translation &&
+          Number.isFinite(translation.x) &&
+          Number.isFinite(translation.y) &&
+          Number.isFinite(translation.z) &&
+          Math.abs(translation.x) < 1000 &&
+          Math.abs(translation.y) < 1000 &&
+          Math.abs(translation.z) < 1000;
+
+        if (!translationIsFinite) return;
+
         if (!ref.current.lerped) {
-          ref.current.lerped = new THREE.Vector3().copy(ref.current.translation());
+          ref.current.lerped = new THREE.Vector3().copy(translation);
         }
 
         const d = Math.max(
           0.1,
-          Math.min(1, ref.current.lerped.distanceTo(ref.current.translation()))
+          Math.min(1, ref.current.lerped.distanceTo(translation))
         );
 
         ref.current.lerped.lerp(
-          ref.current.translation(),
+          translation,
           delta * (minSpeed + d * (maxSpeed - minSpeed))
         );
+
+        if (
+          !Number.isFinite(ref.current.lerped.x) ||
+          !Number.isFinite(ref.current.lerped.y) ||
+          !Number.isFinite(ref.current.lerped.z)
+        ) {
+          ref.current.lerped.copy(translation);
+        }
       });
 
       const jointPoints = [
@@ -205,7 +234,10 @@ function Band({ isMobile, maxSpeed = 50, minSpeed = 10 }) {
           point &&
           Number.isFinite(point.x) &&
           Number.isFinite(point.y) &&
-          Number.isFinite(point.z)
+          Number.isFinite(point.z) &&
+          Math.abs(point.x) < 1000 &&
+          Math.abs(point.y) < 1000 &&
+          Math.abs(point.z) < 1000
       );
 
       if (!jointsAreFinite) return;
@@ -228,14 +260,22 @@ function Band({ isMobile, maxSpeed = 50, minSpeed = 10 }) {
         (point) =>
           Number.isFinite(point.x) &&
           Number.isFinite(point.y) &&
-          Number.isFinite(point.z)
+          Number.isFinite(point.z) &&
+          Math.abs(point.x) < 1000 &&
+          Math.abs(point.y) < 1000 &&
+          Math.abs(point.z) < 1000
       );
 
       if (sampledIsFinite) {
         band.current.geometry.setPoints(sampled);
       }
 
-      ang.copy(card.current.angvel());
+      const angularVelocity = card.current.angvel();
+      ang.set(
+        Number.isFinite(angularVelocity.x) ? angularVelocity.x : 0,
+        Number.isFinite(angularVelocity.y) ? angularVelocity.y : 0,
+        Number.isFinite(angularVelocity.z) ? angularVelocity.z : 0
+      );
       rot.copy(card.current.rotation());
 
       card.current.setAngvel({
@@ -245,9 +285,6 @@ function Band({ isMobile, maxSpeed = 50, minSpeed = 10 }) {
       });
     }
   });
-
-  curve.curveType = 'chordal';
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
 
   return (
     <>
@@ -303,7 +340,7 @@ function Band({ isMobile, maxSpeed = 50, minSpeed = 10 }) {
           depthTest={false}
           resolution={[width, height]}
           useMap
-          map={texture}
+          map={repeatedTexture}
           repeat={[-4, 1]}
           lineWidth={1}
         />
