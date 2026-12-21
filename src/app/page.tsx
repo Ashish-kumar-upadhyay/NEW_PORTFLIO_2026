@@ -8,6 +8,7 @@ import Navbar from '@/components/ui/Navbar'
 import Hero from '@/components/sections/Hero'
 import About from '@/components/sections/About'
 import Skills from '@/components/sections/Skills'
+import UiUxShowcase from '@/components/sections/UiUxShowcase'
 import PortfolioShowcase from '@/components/sections/PortfolioShowcase'
 import Experience from '@/components/sections/Experience'
 import SocialMedia from '@/components/sections/SocialMedia'
@@ -101,6 +102,7 @@ export default function Home() {
           <Hero showApp={showApp} />
           <About />
           <Skills />
+          <UiUxShowcase />
           <PortfolioShowcase />
           <Experience />
           <SeoContent />

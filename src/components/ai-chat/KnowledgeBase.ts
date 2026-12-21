@@ -420,7 +420,9 @@ function formatPortfolio() {
 **Featured projects:**
 ${formatProjectList(5)}
 
-Scroll to the **Projects** section or browse individual case studies on the site.`;
+**Latest UI/UX SaaS:** Agents — a calm real-estate product for search, listings, and buy / rent / sell. Live: [real-state-nu-six.vercel.app](https://real-state-nu-six.vercel.app/)
+
+Scroll to the **UI/UX** section for the walkthrough, or the **Projects** section for the rest of the work.`;
 }
 
 function formatSaas() {
@@ -433,7 +435,11 @@ He has experience building full-stack platforms with:
 • REST APIs with Node.js / Express / MongoDB
 • Modern React / Next.js frontends
 
-From **MVP to production deployment** on Vercel — Ashish handles architecture, UI/UX, backend, and performance. Share your SaaS idea for a scoped proposal.`;
+From **MVP to production deployment** on Vercel — Ashish handles architecture, UI/UX, backend, and performance.
+
+**Latest SaaS UI:** [Agents](https://real-state-nu-six.vercel.app/) — real estate search, editorial listings, and a clear buy, rent, and sell flow.
+
+Share your SaaS idea for a scoped proposal.`;
 }
 
 function formatDashboard() {

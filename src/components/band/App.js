@@ -133,10 +133,10 @@ function Band({ isMobile, maxSpeed = 50, minSpeed = 10 }) {
   const [curve] = useState(
     () =>
       new THREE.CatmullRomCurve3([
-        new THREE.Vector3(),
-        new THREE.Vector3(),
-        new THREE.Vector3(),
-        new THREE.Vector3(),
+        new THREE.Vector3(4.5, 4, 0),
+        new THREE.Vector3(4, 4, 0.15),
+        new THREE.Vector3(3.5, 4, 0),
+        new THREE.Vector3(3, 4, 0),
       ])
   );
 
@@ -193,13 +193,46 @@ function Band({ isMobile, maxSpeed = 50, minSpeed = 10 }) {
         );
       });
 
-      curve.points[0].copy(j3.current.translation());
-      curve.points[1].copy(j2.current.lerped);
-      curve.points[2].copy(j1.current.lerped);
-      curve.points[3].copy(fixed.current.translation());
+      const jointPoints = [
+        j3.current.translation(),
+        j2.current.lerped,
+        j1.current.lerped,
+        fixed.current.translation(),
+      ];
 
-      if (band.current?.geometry) {
-        band.current.geometry.setPoints(curve.getPoints(32));
+      const jointsAreFinite = jointPoints.every(
+        (point) =>
+          point &&
+          Number.isFinite(point.x) &&
+          Number.isFinite(point.y) &&
+          Number.isFinite(point.z)
+      );
+
+      if (!jointsAreFinite) return;
+
+      curve.points[0].copy(jointPoints[0]);
+      curve.points[1].copy(jointPoints[1]);
+      curve.points[2].copy(jointPoints[2]);
+      curve.points[3].copy(jointPoints[3]);
+
+      const span = Math.max(
+        curve.points[0].distanceTo(curve.points[1]),
+        curve.points[1].distanceTo(curve.points[2]),
+        curve.points[2].distanceTo(curve.points[3])
+      );
+
+      if (span < 0.02 || !band.current?.geometry) return;
+
+      const sampled = curve.getPoints(32);
+      const sampledIsFinite = sampled.every(
+        (point) =>
+          Number.isFinite(point.x) &&
+          Number.isFinite(point.y) &&
+          Number.isFinite(point.z)
+      );
+
+      if (sampledIsFinite) {
+        band.current.geometry.setPoints(sampled);
       }
 
       ang.copy(card.current.angvel());

@@ -32,6 +32,7 @@ export default function Navbar() {
         'home',
         'about',
         'skills',
+        'uiux',
         'portfolio',
         'experience',
         'contact',
@@ -153,6 +154,7 @@ export default function Navbar() {
     { label: 'Home', id: 'home' },
     { label: 'About', id: 'about' },
     { label: 'Skills', id: 'skills' },
+    { label: 'UI/UX', id: 'uiux' },
     { label: 'Projects', id: 'portfolio' },
     { label: 'Experience', id: 'experience' },
     { label: 'Contact', id: 'contact' },
@@ -186,7 +188,7 @@ export default function Navbar() {
         </a>
 
         {!isMobile && (
-          <div className="flex gap-10">
+          <div className="flex gap-6 xl:gap-9">
             {navItems.map((item) => {
               const isActive = activeSection === item.id
 
