@@ -20,7 +20,7 @@ export default function FloatingButton({ isOpen, onClick }: Props) {
       transition={{ delay: 1.2, duration: 0.5, type: "spring", stiffness: 260, damping: 20 }}
       whileHover={{ scale: 1.06 }}
       whileTap={{ scale: 0.94 }}
-      className="ai-chat-fab group fixed bottom-5 left-5 sm:bottom-6 sm:left-6 z-[950] flex items-center justify-center w-[52px] h-[52px] sm:w-[56px] sm:h-[56px] rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d0d]"
+      className="ai-chat-fab group fixed bottom-5 left-5 sm:bottom-6 sm:left-6 z-[950] flex h-[52px] items-center justify-center gap-2.5 rounded-full px-4 sm:h-[56px] sm:px-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d0d]"
     >
       {/* Idle pulse ring */}
       {!isOpen && (
@@ -45,9 +45,12 @@ export default function FloatingButton({ isOpen, onClick }: Props) {
       />
 
       <Sparkles
-        className="relative z-10 w-5 h-5 sm:w-[22px] sm:h-[22px] text-white/90 group-hover:text-white transition-colors"
+        className="relative z-10 h-5 w-5 shrink-0 text-white/90 transition-colors group-hover:text-white sm:h-[22px] sm:w-[22px]"
         aria-hidden
       />
+      <span className="relative z-10 whitespace-nowrap text-[12px] font-medium tracking-wide text-white/90 transition-colors group-hover:text-white sm:text-[13px]">
+        Ask Ashish AI
+      </span>
     </motion.button>
   );
 }

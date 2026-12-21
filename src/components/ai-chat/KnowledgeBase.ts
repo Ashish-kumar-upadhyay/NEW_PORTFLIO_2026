@@ -1,4 +1,4 @@
-import { PERSON, SITE_URL, SOCIAL } from "@/lib/site";
+import { PERSON, SITE_URL, SOCIAL, WHATSAPP_URL } from "@/lib/site";
 import type { ChatEngine, ChatMessage, SuggestedQuestion } from "./types";
 
 export const WELCOME_MESSAGE = `👋 Hi, I'm **Ashish AI**.
@@ -254,6 +254,35 @@ function formatContact() {
 **GitHub:** [${c.github}](${c.github})
 **LinkedIn:** [${c.linkedin}](${c.linkedin})
 **Resume:** [Download Resume](${c.resume})`;
+}
+
+function formatRequestedContact(query: string) {
+  const q = normalize(query);
+  const c = KNOWLEDGE.contact;
+  const fields: string[] = [];
+
+  if (
+    /\b(phone|mobile|telephone|cell)\b/.test(q) &&
+    /\b(number|no|contact|share|tell|give|his|ashish|call)\b/.test(q)
+  ) {
+    fields.push(`**Phone:** [${c.phone}](tel:${c.phone.replace(/\s/g, "")})`);
+  }
+
+  if (
+    /\b(email|e mail)\b/.test(q) &&
+    /\b(address|share|tell|give|his|ashish|contact)\b/.test(q)
+  ) {
+    fields.push(`**Email:** [${c.email}](mailto:${c.email})`);
+  }
+
+  if (
+    /\bwhatsapp\b/.test(q) &&
+    /\b(number|contact|share|tell|give|his|ashish|message|reach)\b/.test(q)
+  ) {
+    fields.push(`**WhatsApp:** [Message Ashish](${WHATSAPP_URL})`);
+  }
+
+  return fields.length ? fields.join("\n") : null;
 }
 
 function formatEducation() {
@@ -558,24 +587,8 @@ ${formatWhyHire()}
 ${formatContact()}`;
 }
 
-function formatFallback(query: string) {
-  return `Great question! Here's a quick overview of **Ashish Kumar Upadhyay**:
-
-${KNOWLEDGE.about}
-
-**Quick links:**
-${formatContact()}
-
-**Popular topics I can help with:**
-• Skills & tech stack
-• Projects & portfolio
-• Experience & education
-• Hiring, pricing & timelines
-• Contact & resume
-
-Try asking: *"Show his projects"* or *"Can I hire him?"*
-
-_(You asked: "${query}")_`;
+function formatFallback() {
+  return `I don't have a specific answer for that yet. I can help with Ashish's skills, projects, experience, availability, pricing, or contact details. Try asking about one of those topics.`;
 }
 
 type IntentHandler = { keywords: string[]; weight?: number; respond: () => string };
@@ -744,6 +757,9 @@ export function generateLocalResponse(
     return "Please type a question and I'll help you learn about Ashish Kumar Upadhyay.";
   }
 
+  const requestedContact = formatRequestedContact(trimmed);
+  if (requestedContact) return requestedContact;
+
   let bestScore = 0;
   let bestResponse: (() => string) | null = null;
 
@@ -759,7 +775,7 @@ export function generateLocalResponse(
     return bestResponse();
   }
 
-  return formatFallback(trimmed);
+  return formatFallback();
 }
 
 /** Default local engine — replace with OpenAI/Gemini adapter implementing ChatEngine */
