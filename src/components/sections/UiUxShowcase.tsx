@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 
 const LIVE_URL = 'https://real-state-nu-six.vercel.app/'
+const NOAMANI_URL = 'https://www.noamani.com/'
 const PROJECT_VIDEOS = {
   realEstate: [
     encodeURI('/assets/uiux/real_estate_story_walkthrough (1).mp4'),
@@ -22,6 +23,7 @@ const PROJECT_VIDEOS = {
     '/assets/uiux/P2.mp4',
   ],
   busBooking: ['/assets/uiux/PP1.mp4'],
+  noamani: ['/assets/uiux/Noamani_1080p.mp4'],
 }
 
 type ProjectKey = keyof typeof PROJECT_VIDEOS
@@ -53,6 +55,20 @@ const projectNotes = {
     {
       label: 'Booking',
       text: 'Keep ticket booking clear from selection through confirmation.',
+    },
+  ],
+  noamani: [
+    {
+      label: 'Discovery',
+      text: 'Luxury fragrance products presented in a polished, immersive storefront.',
+    },
+    {
+      label: 'Collection',
+      text: 'Browse perfume editions with clear variants and premium product details.',
+    },
+    {
+      label: 'Shopping',
+      text: 'A smooth e-commerce flow from product selection to checkout.',
     },
   ],
 }
@@ -241,16 +257,22 @@ export default function UiUxShowcase() {
             id="uiux-heading"
             className="mt-5 text-[64px] sm:text-[76px] leading-[0.9] font-semibold tracking-[-0.04em]"
           >
-            {selectedProject === 'realEstate' ? 'Agents' : 'Bus Booking'}
+            {selectedProject === 'realEstate'
+              ? 'Agents'
+              : selectedProject === 'busBooking'
+                ? 'Bus Booking'
+                : 'Noamani'}
           </h2>
           <p className="mt-5 text-[15px] leading-relaxed text-white/55 max-w-[360px]">
             {selectedProject === 'realEstate'
               ? 'A real-estate product designed to feel calm and transparent. Search a home, read the listing and move through buy, rent, and sell without the clutter. The walkthrough is the live interface.'
-              : 'A bus-booking experience designed to make route discovery, seat selection, and ticket booking feel simple and clear.'}
+              : selectedProject === 'busBooking'
+                ? 'A bus-booking experience designed to make route discovery, seat selection, and ticket booking feel simple and clear.'
+                : 'A premium fragrance shopping experience created for Noamani, combining elegant product discovery, clear collections, and a polished e-commerce flow.'}
           </p>
-          {selectedProject === 'realEstate' && (
+          {(selectedProject === 'realEstate' || selectedProject === 'noamani') && (
             <a
-              href={LIVE_URL}
+              href={selectedProject === 'realEstate' ? LIVE_URL : NOAMANI_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="group mt-8 inline-flex items-center gap-3 rounded-full bg-white px-6 py-3.5 text-[14px] font-medium text-black transition duration-300 hover:bg-white/90"
@@ -287,6 +309,18 @@ export default function UiUxShowcase() {
             >
               Bus Booking
             </button>
+            <button
+              type="button"
+              aria-pressed={selectedProject === 'noamani'}
+              onClick={() => selectProject('noamani')}
+              className={`rounded-full border px-4 py-2.5 text-[12px] font-medium transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+                selectedProject === 'noamani'
+                  ? 'border-white bg-white text-black'
+                  : 'border-white/15 bg-white/[0.04] text-white/70 hover:border-white/35 hover:text-white'
+              }`}
+            >
+              Noamani
+            </button>
           </div>
         </motion.div>
 
@@ -318,7 +352,11 @@ export default function UiUxShowcase() {
                 onClick={togglePlayback}
               />
               <span className="pointer-events-none absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-[#e4e0d6]/90 px-3 py-1 font-mono text-[9px] tracking-[0.22em] text-[#6d6a62] uppercase">
-                {selectedProject === 'realEstate' ? 'Story walkthrough' : 'Bus booking walkthrough'}
+                {selectedProject === 'realEstate'
+                  ? 'Story walkthrough'
+                  : selectedProject === 'busBooking'
+                    ? 'Bus booking walkthrough'
+                    : 'Noamani walkthrough'}
               </span>
               {selectedVideos.length > 1 && (
                 <>
