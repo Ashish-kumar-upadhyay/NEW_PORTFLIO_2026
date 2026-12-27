@@ -21,7 +21,7 @@ export const PERSON = {
   summary:
     "Ashish Kumar Upadhyay is the official portfolio of a Freelance Full Stack Developer based in Indore, Madhya Pradesh, India. Specializing in React.js, Next.js, JavaScript, Firebase, Node.js, Express.js, and MongoDB, Ashish Kumar Upadhyay delivers production-ready web applications for clients worldwide.",
   resumeUrl:
-    "https://drive.google.com/file/d/13AMPxOnXlSpN3s-GJEbMbLebaHb5FyCs/view?usp=sharing",
+    "https://drive.google.com/file/d/1XIaXtrKl5OAlE3HsE2n2OMXC4wM1Dhek/view?usp=sharing",
   profileImage: "/assets/PP.png",
   ogImage: "/assets/PP.png",
 } as const;
