@@ -13,6 +13,7 @@ export type CarouselProject = {
   image?: string
   live_url?: string
   github?: string
+  isNew?: boolean
   tech?: string[]
 }
 
@@ -121,6 +122,7 @@ export default function ProjectsCarousel({ projects }: Props) {
                     image={project.image}
                     live_url={project.live_url}
                     github={project.github}
+                    isNew={project.isNew}
                     tech={project.tech}
                     inCarousel
                     isActive={isActive}

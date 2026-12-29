@@ -91,6 +91,17 @@ export const KNOWLEDGE = {
   },
   projects: [
     {
+      name: "BuildCore ERP",
+      highlights: [
+        "Construction business management",
+        "Materials inventory",
+        "Purchasing and stock receipts",
+        "Sales and order delivery",
+        "People and HR operations",
+      ],
+      url: "https://erp-build-two.vercel.app/",
+    },
+    {
       name: "Portfolio Website",
       highlights: [
         "Modern premium portfolio",

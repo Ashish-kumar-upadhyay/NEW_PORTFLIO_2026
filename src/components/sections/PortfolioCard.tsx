@@ -14,6 +14,7 @@ type Props = {
   image?: string;
   live_url?: string;
   github?: string;
+  isNew?: boolean;
   tech?: string[];
   inCarousel?: boolean;
   isActive?: boolean;
@@ -27,6 +28,7 @@ export default function PortfolioCard({
   image,
   live_url,
   github,
+  isNew = false,
   tech = [],
   inCarousel = false,
   isActive = true,
@@ -77,6 +79,14 @@ export default function PortfolioCard({
           >
             Preview
           </div>
+        )}
+        {isNew && (
+          <span
+            aria-label="New project"
+            className="absolute top-3 right-3 z-10 rounded-full border border-emerald-200/25 bg-emerald-300/15 px-2.5 py-1 text-[9px] font-semibold tracking-[0.16em] text-emerald-50 shadow-lg backdrop-blur-md"
+          >
+            NEW
+          </span>
         )}
       </div>
 

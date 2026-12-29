@@ -20,6 +20,36 @@ export interface ProjectDetail {
 
 export const projectDetails: ProjectDetail[] = [
   {
+    id: "buildcore-erp",
+    title: "BuildCore ERP — Construction Business Management",
+    subtitle: "Construction Operations Platform",
+    overview:
+      "BuildCore ERP brings the everyday work behind a building-materials business into one workspace. It connects purchasing, inventory, sales, and people operations, helping teams follow materials from purchase and receipt through dispatch and delivery.",
+    image: "/assets/project/erp.png",
+    link: "https://erp-build-two.vercel.app/",
+    keyFeatures: [
+      "Materials Inventory: Track stock from arrival through dispatch",
+      "Purchase Orders: Create orders using saved vendors and materials",
+      "Stock Receipts: Record full or partial deliveries and keep stock history in sync",
+      "Sales Workflow: Follow orders from confirmation through dispatch and delivery",
+      "People & HR: Manage attendance, leave, and expenses",
+      "Business Overview: Review sales, stock value, and activity from one dashboard",
+    ],
+    technicalImplementation: [
+      "Connected purchasing, inventory, sales, and people operations in one workspace",
+      "Organized material workflows around planning purchases, receiving stock, and fulfilling orders",
+      "Brought sales, stock value, and team activity together in a business overview",
+    ],
+    technologies: [],
+    learningOutcomes: [
+      "Designed workflows around the day-to-day needs of a building-materials business",
+      "Connected purchasing, stock receiving, inventory, and order delivery in one product",
+      "Presented business activity and stock visibility through a centralized dashboard",
+    ],
+    projectSignificance:
+      "BuildCore ERP demonstrates a focused business platform for construction-material operations, connecting the work of inventory, purchasing, sales, and people teams from one workspace.",
+  },
+  {
     id: "dr-rajat-maheshwari",
     title: "Dr. Rajat Maheshwari — Appointment Booking Website",
     subtitle: "Freelance Client Project · Healthcare",

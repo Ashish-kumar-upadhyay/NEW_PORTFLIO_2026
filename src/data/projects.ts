@@ -7,9 +7,21 @@ export interface Project {
   link: string;
   github?: string;
   featured: boolean;
+  isNew?: boolean;
 }
 
 export const projects: Project[] = [
+  {
+    id: "buildcore-erp",
+    title: "BuildCore ERP — Construction Business Management",
+    description:
+      "Construction business platform connecting materials inventory, people operations, purchasing, and sales—from receiving stock through order delivery.",
+    image: "/assets/project/erp.png",
+    tech: [],
+    link: "https://erp-build-two.vercel.app/",
+    featured: true,
+    isNew: true,
+  },
   {
     id: "dr-rajat-maheshwari",
     title: "Dr. Rajat Maheshwari — Appointment Booking",
@@ -19,6 +31,7 @@ export const projects: Project[] = [
     tech: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Framer Motion", "Vercel", "Schema.org SEO"],
     link: "https://drrajatmaheshwari.dpdns.org",
     featured: true,
+    isNew: true,
   },
   {
     id: "doctor-appointment",
@@ -49,6 +62,7 @@ export const projects: Project[] = [
     tech: ["React", "TypeScript", "Supabase", "Tailwind CSS", "Gemini AI", "shadcn/ui"],
     link: "https://learnxplatform.qzz.io/",
     featured: true,
+    isNew: true,
   },
   {
     id: "noamani-perfume",

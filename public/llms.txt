@@ -15,6 +15,7 @@ Ashish Kumar Upadhyay is a Freelance Full Stack Developer who builds production-
 
 ## Featured Projects
 
+- BuildCore ERP — Construction Business Management
 - LearnX Learning Platform
 - Noamani Perfume E-commerce Website
 - Room Booking App

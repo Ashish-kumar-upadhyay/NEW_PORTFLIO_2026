@@ -298,31 +298,33 @@ export default function PortfolioDetailPage() {
           </motion.div>
         </div>
 
-        <motion.section
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15, duration: 0.6 }}
-          className="mb-8"
-        >
-          <div className="flex items-center gap-2 mb-3">
-            <Code2 size={14} className="text-white/70" />
-            <h2 className="text-sm font-semibold">Technologies Used</h2>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {project.technologies.map((tech, i) => (
-              <motion.span
-                key={tech}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.2 + i * 0.03 }}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-white/75"
-              >
-                <Box size={11} className="text-white/40" />
-                {tech}
-              </motion.span>
-            ))}
-          </div>
-        </motion.section>
+        {project.technologies.length > 0 && (
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.15, duration: 0.6 }}
+            className="mb-8"
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <Code2 size={14} className="text-white/70" />
+              <h2 className="text-sm font-semibold">Technologies Used</h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {project.technologies.map((tech, i) => (
+                <motion.span
+                  key={tech}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.2 + i * 0.03 }}
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] text-white/75"
+                >
+                  <Box size={11} className="text-white/40" />
+                  {tech}
+                </motion.span>
+              ))}
+            </div>
+          </motion.section>
+        )}
 
         <div className="grid md:grid-cols-2 gap-5 md:gap-6 pb-16">
           <DetailSection

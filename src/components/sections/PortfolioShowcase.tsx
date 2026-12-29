@@ -56,6 +56,7 @@ export default function PortfolioShowcase() {
     image: item.image_url || item.image,
     live_url: item.live_url || item.link,
     github: item.github_url || item.github,
+    isNew: item.isNew,
     tech:
       item.tech ||
       (item.technologies
