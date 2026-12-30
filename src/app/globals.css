@@ -163,6 +163,34 @@ textarea {
   will-change: transform;
 }
 
+.cat-runner__idle,
+.cat-runner__run {
+  display: none;
+}
+
+.cat-runner-sprite.is-idle .cat-runner__idle,
+.cat-runner-sprite.is-running .cat-runner__run {
+  display: initial;
+}
+
+.cat-runner-sprite.is-idle .cat-runner__idle {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: cat-idle-breathe 2.8s ease-in-out infinite;
+}
+
+.cat-runner-sprite.is-idle .cat-idle__tail {
+  transform-box: fill-box;
+  transform-origin: 22px 75px;
+  animation: cat-idle-tail 3.6s ease-in-out infinite;
+}
+
+.cat-idle__eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cat-idle-blink 4.2s ease-in-out infinite;
+}
+
 .cat-runner__body {
   transform-box: fill-box;
   transform-origin: center;
@@ -188,9 +216,31 @@ textarea {
   animation: cat-run-leg 0.24s ease-in-out infinite alternate-reverse;
 }
 
+.cat-runner-sprite.is-running .cat-runner__body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cat-run-bob 0.2s ease-in-out infinite alternate;
+}
+
 .cat-runner-sprite.is-jumping .cat-runner__body,
 .cat-runner-sprite.is-jumping .cat-runner__leg {
   animation-play-state: paused;
+}
+
+@keyframes cat-idle-breathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-1.5px) scaleY(1.015); }
+}
+
+@keyframes cat-idle-tail {
+  0%, 72%, 100% { transform: rotate(0); }
+  82% { transform: rotate(-8deg); }
+  92% { transform: rotate(4deg); }
+}
+
+@keyframes cat-idle-blink {
+  0%, 44%, 49%, 100% { transform: scaleY(1); }
+  46%, 47% { transform: scaleY(0.08); }
 }
 
 @keyframes cat-run-bob {
@@ -209,6 +259,9 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cat-runner-sprite.is-idle .cat-runner__idle,
+  .cat-runner-sprite.is-idle .cat-idle__tail,
+  .cat-idle__eyes,
   .cat-runner__body,
   .cat-runner__tail,
   .cat-runner__leg {

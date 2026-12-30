@@ -54,8 +54,8 @@ type GameState = {
 };
 
 const BEST_SCORE_KEY = "ashish-cat-run-best-score";
-const CAT_WIDTH = 84;
-const CAT_HEIGHT = 62;
+const CAT_WIDTH = 112;
+const CAT_HEIGHT = 88;
 
 function createGameState(): GameState {
   return {
@@ -448,6 +448,8 @@ export default function FooterGame() {
       game.cityOffset = 0;
       gameOverRef.current = false;
       hasStartedRef.current = true;
+      catRef.current?.classList.remove("is-idle");
+      catRef.current?.classList.add("is-running");
       if (scoreRef.current) scoreRef.current.textContent = "0";
       if (coinsRef.current) coinsRef.current.textContent = "0";
       setFinalScore(0);
@@ -531,9 +533,9 @@ export default function FooterGame() {
       );
 
       const catBounds = {
-        left: catX + 17,
-        right: catX + 62,
-        top: groundY - 49 - game.catHeight,
+        left: catX + 20,
+        right: catX + 83,
+        top: groundY - 68 - game.catHeight,
         bottom: groundY - 4 - game.catHeight,
       };
       const remainingCoins: Coin[] = [];
@@ -583,6 +585,8 @@ export default function FooterGame() {
       if (collision) {
         gameOverRef.current = true;
         activeRef.current = false;
+        catRef.current?.classList.remove("is-running", "is-jumping");
+        catRef.current?.classList.add("is-idle");
         setFinalScore(game.score);
         setFinalCoins(game.coinsCollected);
         setIsGameOver(true);
@@ -761,79 +765,178 @@ export default function FooterGame() {
           <div
             ref={catRef}
             aria-hidden="true"
-            className="cat-runner-sprite"
+            className="cat-runner-sprite is-idle"
             style={{ width: CAT_WIDTH, height: CAT_HEIGHT }}
           >
-            <svg viewBox="0 0 108 68" className="h-full w-full overflow-visible">
-              <g className="cat-runner__tail">
+            <svg viewBox="0 0 128 96" className="h-full w-full overflow-visible">
+              <g className="cat-runner__idle">
                 <path
-                  d="M22 48C13 58 4 55 5 47C6 41 15 39 17 32C19 27 16 22 12 19C8 25 4 23 4 19C11 17 12 10 15 6C18 13 25 17 24 25C23 34 16 39 13 45C11 50 17 52 22 46"
-                  fill="#101112"
+                  className="cat-idle__tail"
+                  d="M43 73C31 83 16 81 12 72C8 63 18 57 27 61C34 64 37 70 34 75C31 79 25 77 25 73"
+                  fill="none"
+                  stroke="#f4f4f5"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M38 83C36 72 38 57 45 49C51 42 62 40 72 44C83 48 88 62 89 82L88 89L39 89Z"
+                  fill="#111214"
+                  stroke="#f4f4f5"
+                  strokeWidth="2.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M49 51C54 59 56 67 55 80M73 48C69 58 69 69 72 82M42 68C49 71 52 73 55 77"
+                  fill="none"
+                  stroke="#aeb0b4"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  opacity="0.75"
+                />
+                <path
+                  d="M37 84C36 77 37 73 43 72C49 71 54 76 55 85L54 90L39 90ZM69 84C70 76 75 72 81 73C87 75 89 80 88 90L70 90Z"
+                  fill="#17181a"
                   stroke="#f4f4f5"
                   strokeWidth="2.4"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M42 85L50 85M74 85L83 85"
+                  fill="none"
+                  stroke="#d7d8db"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M43 44L42 21L59 32C66 28 75 28 82 32L99 20L97 46C101 56 94 64 84 66L58 65C47 63 40 55 43 44Z"
+                  fill="#111214"
+                  stroke="#f4f4f5"
+                  strokeWidth="2.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M46 27L47 41L58 33M95 27L93 41L82 33"
+                  fill="#242528"
+                  stroke="#d8d9dc"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M60 34L64 40M79 34L75 40"
+                  fill="none"
+                  stroke="#aeb0b4"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+                <g className="cat-idle__eyes">
+                  <ellipse cx="61" cy="48" rx="6.2" ry="7.2" fill="#f4f4f5" />
+                  <ellipse cx="80" cy="48" rx="6.2" ry="7.2" fill="#f4f4f5" />
+                  <ellipse cx="62" cy="49" rx="2.8" ry="4.4" fill="#111214" />
+                  <ellipse cx="79" cy="49" rx="2.8" ry="4.4" fill="#111214" />
+                  <circle cx="63" cy="47" r="1.4" fill="white" />
+                  <circle cx="80" cy="47" r="1.4" fill="white" />
+                </g>
+                <path
+                  d="M54 47C57 44 61 43 65 44M76 44C80 43 84 44 87 47"
+                  fill="none"
+                  stroke="#f4f4f5"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M68 56L71 58L74 56M71 58C68 62 63 62 60 59M71 58C74 62 79 62 82 59M57 56L45 53M57 59L44 60M85 56L97 53M85 59L98 60"
+                  fill="none"
+                  stroke="#f4f4f5"
+                  strokeWidth="1.35"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </g>
-              <g className="cat-runner__body">
+
+              <g className="cat-runner__run">
                 <path
-                  d="M19 49C22 38 31 32 43 33C53 33 60 39 68 44L80 44L84 51L71 55L53 52C39 58 26 56 19 49Z"
-                  fill="#101112"
+                  className="cat-runner__tail"
+                  d="M27 65C14 75 5 69 10 60C14 53 24 51 24 43C24 37 20 33 16 31C15 38 10 39 8 35C14 30 13 23 16 17C21 23 28 25 30 33C33 42 26 50 21 57C17 63 23 67 30 62"
+                  fill="#111214"
                   stroke="#f4f4f5"
-                  strokeWidth="2.6"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M63 39L63 23L67 10L77 18C84 13 92 14 98 20L104 12L102 31C107 38 103 48 96 51L78 50L65 46Z"
-                  fill="#101112"
+                  className="cat-runner__body"
+                  d="M19 65C22 51 34 44 47 46C57 46 66 52 74 59L87 59L91 68L77 73L56 69C42 77 27 74 19 65Z"
+                  fill="#111214"
                   stroke="#f4f4f5"
-                  strokeWidth="2.6"
+                  strokeWidth="2.8"
                   strokeLinejoin="round"
                 />
                 <path
-                  d="M69 14L70 24L77 18M91 18L98 14L97 25"
+                  d="M34 52C41 49 48 50 53 54M42 54L47 62M53 51L58 59M65 56L69 63"
                   fill="none"
+                  stroke="#aeb0b4"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  opacity="0.8"
+                />
+                <path
+                  d="M71 54L72 31L77 14L89 24C98 19 107 21 114 28L121 16L118 39C124 47 119 59 110 62L89 61L74 59Z"
+                  fill="#111214"
                   stroke="#f4f4f5"
-                  strokeWidth="2"
+                  strokeWidth="2.7"
                   strokeLinejoin="round"
                 />
-                <ellipse cx="82" cy="34" rx="3.3" ry="4.2" fill="#f4f4f5" />
-                <ellipse cx="96" cy="34" rx="3.3" ry="4.2" fill="#f4f4f5" />
-                <circle cx="83" cy="35" r="1.4" fill="#101112" />
-                <circle cx="95" cy="35" r="1.4" fill="#101112" />
                 <path
-                  d="M87 42L89 44L91 42M87 44C85 47 82 47 80 45M91 44C93 47 96 47 98 45M79 41L69 39M79 44L69 45M99 41L106 39M99 44L106 46"
+                  d="M79 19L80 34L89 24M107 25L116 19L113 35"
+                  fill="#242528"
+                  stroke="#dedfe2"
+                  strokeWidth="1.6"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M85 25L89 31M105 25L101 31"
+                  fill="none"
+                  stroke="#aeb0b4"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                />
+                <ellipse cx="91" cy="41" rx="4.4" ry="5.3" fill="#f4f4f5" />
+                <ellipse cx="108" cy="41" rx="4.4" ry="5.3" fill="#f4f4f5" />
+                <ellipse cx="92" cy="42" rx="2" ry="3.2" fill="#111214" />
+                <ellipse cx="107" cy="42" rx="2" ry="3.2" fill="#111214" />
+                <circle cx="93" cy="40" r="1.2" fill="white" />
+                <circle cx="108" cy="40" r="1.2" fill="white" />
+                <path
+                  d="M95 49L98 51L101 49M98 51C95 55 91 55 88 53M101 51C104 55 108 55 111 53M88 49L78 47M88 52L78 53M111 49L122 47M111 52L122 54"
                   fill="none"
                   stroke="#f4f4f5"
                   strokeWidth="1.4"
                   strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
+                <g
+                  className="cat-runner__leg cat-runner__leg--back"
+                  fill="none"
+                  stroke="#f4f4f5"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M35 69L29 81L21 83" />
+                  <path d="M18 83L24 83" strokeWidth="2" />
+                </g>
+                <g
+                  className="cat-runner__leg cat-runner__leg--front"
+                  fill="none"
+                  stroke="#f4f4f5"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M65 69L71 80L80 82" />
+                  <path d="M77 82L83 82" strokeWidth="2" />
+                </g>
               </g>
-              <g
-                className="cat-runner__leg cat-runner__leg--back"
-                fill="none"
-                stroke="#f4f4f5"
-                strokeWidth="3"
-                strokeLinecap="round"
-              >
-                <path d="M33 51L28 61L22 62" />
-              </g>
-              <g
-                className="cat-runner__leg cat-runner__leg--front"
-                fill="none"
-                stroke="#f4f4f5"
-                strokeWidth="3"
-                strokeLinecap="round"
-              >
-                <path d="M58 51L63 60L70 61" />
-              </g>
-              <path
-                d="M22 62L29 62M64 61L71 61"
-                fill="none"
-                stroke="#f4f4f5"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-              />
             </svg>
           </div>
 

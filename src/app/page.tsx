@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 import AnimatedBackground from '@/components/AnimatedBackground'
@@ -36,6 +36,64 @@ function scrollToPortfolioSection() {
 export default function Home() {
   const [showWelcome, setShowWelcome] = useState(false)
   const [showApp, setShowApp] = useState(false)
+  const [audioStatus, setAudioStatus] = useState<
+    'starting' | 'playing' | 'blocked' | 'error'
+  >('starting')
+  const introAudioRef = useRef<HTMLAudioElement>(null)
+  const welcomeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const finishWelcome = useCallback(() => {
+    if (welcomeTimerRef.current) {
+      clearTimeout(welcomeTimerRef.current)
+      welcomeTimerRef.current = null
+    }
+
+    setShowWelcome(false)
+    setShowApp(true)
+    setIntroPlayed()
+  }, [])
+
+  const playWelcomeAudio = useCallback(async () => {
+    const audio = introAudioRef.current
+    if (!audio) return
+
+    try {
+      await audio.play()
+      setAudioStatus('playing')
+      if (welcomeTimerRef.current) clearTimeout(welcomeTimerRef.current)
+      welcomeTimerRef.current = setTimeout(finishWelcome, 8000)
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        setAudioStatus('blocked')
+        return
+      }
+
+      console.error('Unable to play the portfolio welcome audio.', error)
+      setAudioStatus('error')
+    }
+  }, [finishWelcome])
+
+  useEffect(() => {
+    if (!showWelcome) return
+
+    welcomeTimerRef.current = setTimeout(finishWelcome, 8000)
+
+    const audio = introAudioRef.current
+    if (audio) {
+      audio.currentTime = 0
+      void playWelcomeAudio()
+    }
+
+    return () => {
+      if (welcomeTimerRef.current) {
+        clearTimeout(welcomeTimerRef.current)
+        welcomeTimerRef.current = null
+      }
+      audio?.pause()
+      if (audio) audio.currentTime = 0
+    }
+  }, [showWelcome, finishWelcome, playWelcomeAudio])
 
   useLayoutEffect(() => {
     const currentHash = window.location.hash
@@ -79,14 +137,7 @@ export default function Home() {
     if (!hasPlayedIntro()) {
       setShowWelcome(true)
       setShowApp(false)
-
-      const timer = setTimeout(() => {
-        setShowWelcome(false)
-        setShowApp(true)
-        setIntroPlayed()
-      }, 2800)
-
-      return () => clearTimeout(timer)
+      return
     }
 
     setShowWelcome(false)
@@ -128,11 +179,25 @@ export default function Home() {
               }}
               className="fixed inset-0 z-[9999]"
             >
-              <WelcomeScreen />
+              <WelcomeScreen
+                audioStatus={audioStatus}
+                onPlayAudio={() => void playWelcomeAudio()}
+                onSkip={finishWelcome}
+              />
             </motion.div>
           )}
         </AnimatePresence>
       </main>
+      <audio
+        ref={introAudioRef}
+        src="/audio/ashish_portfolio_intro_v2_6sec.mp3"
+        preload="auto"
+        onEnded={finishWelcome}
+        onError={() => {
+          console.error('The portfolio welcome audio could not be loaded.')
+          setAudioStatus('error')
+        }}
+      />
       <Footer />
       <FooterGame />
     </>

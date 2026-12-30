@@ -1,9 +1,19 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Code2, User, Globe } from 'lucide-react'
+import { Code2, User, Globe, Volume2 } from 'lucide-react'
 
-export default function WelcomeScreen() {
+type WelcomeScreenProps = {
+  audioStatus: 'starting' | 'playing' | 'blocked' | 'error'
+  onPlayAudio: () => void
+  onSkip: () => void
+}
+
+export default function WelcomeScreen({
+  audioStatus,
+  onPlayAudio,
+  onSkip,
+}: WelcomeScreenProps) {
   const icons = [Code2, User, Globe]
 
   return (
@@ -201,6 +211,36 @@ export default function WelcomeScreen() {
         >
           ashishupadhyay.qzz.io
         </motion.div>
+
+        {(audioStatus === 'blocked' || audioStatus === 'error') && (
+          <button
+            type="button"
+            onClick={
+              audioStatus === 'blocked' ? onPlayAudio : onSkip
+            }
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '9px 14px',
+              borderRadius: '999px',
+              border: '1px solid rgba(255,255,255,0.16)',
+              background: 'rgba(255,255,255,0.06)',
+              color: 'rgba(255,255,255,0.82)',
+              fontSize: '12px',
+              cursor: 'pointer',
+            }}
+          >
+            {audioStatus === 'blocked' ? (
+              <>
+                <Volume2 size={14} />
+                Tap to hear intro
+              </>
+            ) : (
+              'Continue to portfolio'
+            )}
+          </button>
+        )}
       </motion.div>
     </div>
   )
