@@ -154,6 +154,68 @@ textarea {
   margin-bottom: 0;
 }
 
+.cat-runner-sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cat-runner__body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cat-run-bob 0.2s ease-in-out infinite alternate;
+}
+
+.cat-runner__tail {
+  transform-box: fill-box;
+  transform-origin: 20px 47px;
+  animation: cat-tail-swish 0.34s ease-in-out infinite alternate;
+}
+
+.cat-runner__leg {
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+
+.cat-runner__leg--back {
+  animation: cat-run-leg 0.24s ease-in-out infinite alternate;
+}
+
+.cat-runner__leg--front {
+  animation: cat-run-leg 0.24s ease-in-out infinite alternate-reverse;
+}
+
+.cat-runner-sprite.is-jumping .cat-runner__body,
+.cat-runner-sprite.is-jumping .cat-runner__leg {
+  animation-play-state: paused;
+}
+
+@keyframes cat-run-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2px); }
+}
+
+@keyframes cat-tail-swish {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(7deg); }
+}
+
+@keyframes cat-run-leg {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(18deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-runner__body,
+  .cat-runner__tail,
+  .cat-runner__leg {
+    animation: none;
+  }
+}
+
 /* Hero — mobile profile beside heading only (max-width: 768px) */
 @media (max-width: 768px) {
   .hero-mobile-avatar-ring {

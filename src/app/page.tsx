@@ -15,6 +15,7 @@ import SocialMedia from '@/components/sections/SocialMedia'
 import ContactSection from '@/components/sections/contact/ContactSection'
 import SeoContent from '@/components/sections/SeoContent'
 import Footer from '@/components/sections/Footer'
+import FooterGame from '@/components/sections/FooterGame'
 import WelcomeScreen from '@/components/WelcomeScreen'
 
 import {
@@ -133,6 +134,7 @@ export default function Home() {
         </AnimatePresence>
       </main>
       <Footer />
+      <FooterGame />
     </>
   )
 }
